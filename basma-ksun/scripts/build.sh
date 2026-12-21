@@ -5,7 +5,7 @@
 set -euo pipefail
 
 # On failure, push tail of build.log to logs branch for diagnosis (workflow masks exit via tee).
-trap 'rc=$?; if [ $rc -ne 0 ]; then cd "$GITHUB_WORKSPACE" 2>/dev/null || true; tail -n 2000 build.log > /tmp/last-failure.txt 2>/dev/null || true; git config user.email "actions@github.com"; git config user.name "github-actions"; git checkout -B logs 2>/dev/null || true; cp /tmp/last-failure.txt last-failure.txt 2>/dev/null || true; git add last-failure.txt; git commit -m "build failure log" || true; git push -f origin logs || true; fi; exit $rc' EXIT
+trap 'rc=$?; if [ $rc -ne 0 ]; then cd "$GITHUB_WORKSPACE" 2>/dev/null || true; { grep -inE 'error:|undefined symbol|fatal error' build.log | head -50; echo ---TAIL---; tail -n 500 build.log; } > /tmp/last-failure.txt 2>/dev/null || true; git config user.email "actions@github.com"; git config user.name "github-actions"; git checkout -B logs 2>/dev/null || true; cp /tmp/last-failure.txt last-failure.txt 2>/dev/null || true; git add last-failure.txt; git commit -m "build failure log" || true; git push -f origin logs || true; fi; exit $rc' EXIT
 
 KERNEL_REPO="${KERNEL_REPO:-https://github.com/tbyool/android_kernel_xiaomi_sm6150.git}"
 KERNEL_BRANCH="${KERNEL_BRANCH:-staging-buildout}"
