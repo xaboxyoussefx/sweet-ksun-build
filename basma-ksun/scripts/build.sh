@@ -106,6 +106,10 @@ grep -q 'v2.4.0' include/linux/susfs.h || { echo "ERROR: SuSFS v2.4.0 port faile
 
 
 
+
+# MIUI tree has new kernel_read signature
+sed -i '1i #define SUSFS_KERNEL_READ_NEW' fs/susfs.c
+
 # Compat defines for MIUI hook files using SuSFS v1 names, mapped to v2 flags
 cat >> include/linux/susfs_def.h <<'EOF2'
 #ifndef BIT_SUS_PATH
