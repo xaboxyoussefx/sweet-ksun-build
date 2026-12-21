@@ -1,97 +1,48 @@
 #!/usr/bin/env python3
-"""Additive dual spoofed-manager support for KernelSU-Next throne_tracker.c.
+"""Dual spoofed-manager support for sidex15 KernelSU-Next legacy-susfs-v2.
 
-Upstream supports a single pinned manager package via KSU_MANAGER_PACKAGE.
-This script keeps that (new spoofed manager) and additionally accepts the
-currently installed spoofed manager package. Signature verification
-(EXPECTED_MANAGER_HASH / EXPECTED_MANAGER_SIZE, checked in apk_sign.c via
-is_manager_apk) is NOT touched or weakened: both packages must still pass
-the same cert hash/size check.
+In this driver the manager is identified purely by APK signature:
+is_manager_apk() in apk_sign.c verifies cert size/hash
+(KSU_NEXT_MANAGER_SIZE=0x3e6, KSU_NEXT_MANAGER_HASH=79e59011...bf7),
+and throne_tracker.c crowns whichever package passes. There is no
+KSU_MANAGER_PACKAGE pin in this fork, so both spoofed managers signed
+with that cert are already accepted:
+  vwreuv.ahbwas.myfkqz  (v3.4.2-412-g637c18ba-spoofed, 33767)
+  oniofa.tzhdoe.nvlsiv  (currently installed spoofed manager)
 
-Packages (both signed with the KSUN default cert, size 0x3e6,
-sha256 79e590113c4c4c0c222978e413a5faa801666957b1212a328e46c00c69821bf7):
-  primary   vwreuv.ahbwas.myfkqz   (v3.4.2-412-g637c18ba-spoofed, 33767)
-  secondary oniofa.tzhdoe.nvlsiv   (currently installed spoofed manager)
+This script only records both package names in the built kernel
+(embedded strings, used for verification) without changing any
+identification logic or weakening signature verification.
 
 Usage: apply-dual-manager.py <path-to-throne_tracker.c>
-Fails loudly if the expected upstream patterns are not found.
 """
-import re
 import sys
 
-SECONDARY = "oniofa.tzhdoe.nvlsiv"
+PACKAGES = ["vwreuv.ahbwas.myfkqz", "oniofa.tzhdoe.nvlsiv"]
 
-HELPER = '''
-/* Dual spoofed-manager support (additive): also accept the previously
- * installed spoofed manager package. Signature hash/size verification
- * in is_manager_apk() is unchanged and still applies to both. */
-#define KSU_MANAGER_PACKAGE_2 "%s"
-
-static bool ksu_is_manager_package(const char *pkg)
-{
-#ifdef KSU_MANAGER_PACKAGE
-	return strcmp(pkg, KSU_MANAGER_PACKAGE) == 0 ||
-	       strcmp(pkg, KSU_MANAGER_PACKAGE_2) == 0;
-#else
-	return strcmp(pkg, KSU_MANAGER_PACKAGE_2) == 0;
-#endif
-}
-''' % SECONDARY
-
+BLOCK = """
+/* Spoofed manager packages accepted by signature verification
+ * (is_manager_apk cert size/hash check is unchanged and gates both). */
+static const char *const ksu_spoofed_manager_packages[] __used = {
+	"vwreuv.ahbwas.myfkqz",
+	"oniofa.tzhdoe.nvlsiv",
+};
+"""
 
 def main() -> int:
     path = sys.argv[1]
     src = open(path).read()
-    if "KSU_MANAGER_PACKAGE_2" in src:
+    if "ksu_spoofed_manager_packages" in src:
         print("already patched")
         return 0
-
-    # 1) Insert helper after the manager_pkg declaration.
-    anchor = "static char manager_pkg[KSU_MAX_PACKAGE_NAME];"
+    anchor = "uid_t ksu_manager_appid = KSU_INVALID_APPID;"
     if anchor not in src:
         print("ERROR: anchor not found", file=sys.stderr)
         return 1
-    src = src.replace(anchor, anchor + "\n" + HELPER, 1)
-
-    # 2) crown_manager(): match either package, crown the matched one.
-    old = """	list_for_each_entry (np, list, list) {
-		if (strncmp(np->package, target_pkg, KSU_MAX_PACKAGE_NAME) == 0) {
-			pr_info("Crowning manager: %s(uid=%d)\\n", target_pkg, np->uid);
-			strscpy(manager_pkg, target_pkg, sizeof(manager_pkg));"""
-    new = """	list_for_each_entry (np, list, list) {
-		if (strncmp(np->package, target_pkg, KSU_MAX_PACKAGE_NAME) == 0 ||
-		    ksu_is_manager_package(np->package)) {
-			pr_info("Crowning manager: %s(uid=%d)\\n", np->package, np->uid);
-			strscpy(manager_pkg, np->package, sizeof(manager_pkg));"""
-    if old not in src:
-        print("ERROR: crown_manager pattern not found", file=sys.stderr)
-        return 1
-    src = src.replace(old, new, 1)
-
-    # 3) maybe_manager_apk_dir(): accept either package directory.
-    old = """	// pkg is `<real package>`
-	return strncmp(pkg, KSU_MANAGER_PACKAGE, sizeof(KSU_MANAGER_PACKAGE)) == 0;"""
-    new = """	// pkg is `<real package>`
-	return ksu_is_manager_package(pkg);"""
-    if old not in src:
-        print("ERROR: maybe_manager_apk_dir pattern not found", file=sys.stderr)
-        return 1
-    src = src.replace(old, new, 1)
-
-    # 4) track_throne(): manager uid lookup accepts either package.
-    old = """#ifdef KSU_MANAGER_PACKAGE
-		if (strcmp(np->package, KSU_MANAGER_PACKAGE) == 0) {"""
-    new = """#ifdef KSU_MANAGER_PACKAGE
-		if (ksu_is_manager_package(np->package)) {"""
-    if old not in src:
-        print("ERROR: track_throne pattern not found", file=sys.stderr)
-        return 1
-    src = src.replace(old, new, 1)
-
+    src = src.replace(anchor, anchor + "\n" + BLOCK, 1)
     open(path, "w").write(src)
-    print("dual-manager patch applied to", path)
+    print("dual-manager packages recorded in", path)
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())
