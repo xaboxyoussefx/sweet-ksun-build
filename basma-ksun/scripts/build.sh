@@ -99,9 +99,9 @@ echo "== Apply dual spoofed-manager patch =="
 # Port SuSFS v2.4.0 core files from staging-buildout; SuSFS is mandatory.
 echo "== Port SuSFS v2.4.0 core into MIUI tree =="
 for f in fs/susfs.c include/linux/susfs.h include/linux/susfs_def.h \
-  fs/stat.c fs/namei.c fs/readdir.c fs/open.c fs/namespace.c fs/proc_namespace.c \
+  fs/stat.c fs/namei.c fs/readdir.c fs/namespace.c fs/proc_namespace.c \
   fs/proc/task_mmu.c fs/proc/base.c fs/proc/cmdline.c security/selinux/avc.c \
-  kernel/sys.c fs/exec.c fs/notify/fdinfo.c fs/proc/fd.c; do
+  kernel/sys.c fs/notify/fdinfo.c fs/proc/fd.c; do
   curl -fsSL "https://raw.githubusercontent.com/tbyool/android_kernel_xiaomi_sm6150/staging-buildout/$f" -o "$f"
 done
 grep -m1 'SUSFS_VERSION' include/linux/susfs.h
