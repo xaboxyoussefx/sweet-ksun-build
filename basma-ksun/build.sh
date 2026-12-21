@@ -35,6 +35,9 @@ PY
 # KSUN version report aligned to manager 33768 (32735+1033)
 sed -i 's/^KSU_KSUN_OFFSET := 911/KSU_KSUN_OFFSET := 1033/' drivers/kernelsu/Makefile
 grep KSU_KSUN_OFFSET drivers/kernelsu/Makefile
+sed -i 's/KERNEL_SU_UAPI_VERSION = 6/KERNEL_SU_UAPI_VERSION = 7/; s/#define KERNEL_SU_UAPI_VERSION 6/#define KERNEL_SU_UAPI_VERSION 7/' drivers/kernelsu/uapi/supercall.h
+sed -i 's/KERNEL_SU_UAPI_VERSION = 6/KERNEL_SU_UAPI_VERSION = 7/; s/#define KERNEL_SU_UAPI_VERSION 6/#define KERNEL_SU_UAPI_VERSION 7/' drivers/kernelsu/include/uapi/supercall.h
+grep KERNEL_SU_UAPI_VERSION drivers/kernelsu/uapi/supercall.h drivers/kernelsu/include/uapi/supercall.h
 # NoMount (dev workflow)
 curl -LSs "https://raw.githubusercontent.com/maxsteeel/nomount/refs/heads/dev/kernel/setup.sh" | bash -s master || echo "NoMount setup failed, continuing as dev tree may already include it"
 # Toolchains (dev workflow)
