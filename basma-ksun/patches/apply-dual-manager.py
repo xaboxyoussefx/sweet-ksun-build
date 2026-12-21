@@ -38,6 +38,9 @@ def main() -> int:
         print("ERROR: anchor not found", file=sys.stderr)
         return 1
     src = src.replace(anchor, anchor + "\n" + BLOCK, 1)
+    # Reference the string so LTO keeps it in the image.
+    src = src.replace('pr_info("manager pkg: %s\\n", pkg);',
+                      'pr_info("manager pkg: %s (accepted: %s)\\n", pkg, ksu_spoofed_manager_packages);', 1)
     open(path, "w").write(src)
     print("dual-manager packages recorded in", path)
     return 0
