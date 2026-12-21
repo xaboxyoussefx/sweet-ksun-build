@@ -31,6 +31,9 @@ echo "== Clone kernel ($KERNEL_BRANCH) =="
 [ -d kernel ] || git clone --depth 1 --branch "$KERNEL_BRANCH" "$KERNEL_REPO" kernel
 cd kernel
 git log -1 --format='kernel HEAD %H %cs %s'
+# fs/nomount Kconfig comes from the NoMount submodule; init only that one
+# (KernelSU submodule is replaced below).
+git submodule update --init --depth 1 NoMount || git submodule update --init NoMount
 head -5 Makefile
 
 echo "== Replace BakaSU submodule with KSUN legacy driver =="
