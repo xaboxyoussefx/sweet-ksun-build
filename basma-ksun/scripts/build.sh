@@ -94,6 +94,16 @@ int ksu_handle_post_execveat_sucompat(int *fd, struct filename **filename_ptr,
 EOF
 
 echo "== Apply dual spoofed-manager patch =="
+
+# MIUI tree SuSFS is v1.5.12; legacy-susfs-v2 driver needs SuSFS v2 API.
+# Port SuSFS v2.4.0 core files from staging-buildout; SuSFS is mandatory.
+echo "== Port SuSFS v2.4.0 core into MIUI tree =="
+for f in fs/susfs.c include/linux/susfs.h include/linux/susfs_def.h; do
+  curl -fsSL "https://raw.githubusercontent.com/tbyool/android_kernel_xiaomi_sm6150/staging-buildout/$f" -o "$f"
+done
+grep -m1 'SUSFS_VERSION' include/linux/susfs.h
+grep -q 'v2.4.0' include/linux/susfs.h || { echo "ERROR: SuSFS v2.4.0 port failed"; exit 1; }
+
 python3 "$ROOT/patches/apply-dual-manager.py" KernelSU-Next/kernel/manager/throne_tracker.c
 grep -n 'vwreuv.ahbwas.myfkqz\|oniofa.tzhdoe.nvlsiv\|KSU_MANAGER_PACKAGE' \
   KernelSU-Next/kernel/manager/throne_tracker.c || true
