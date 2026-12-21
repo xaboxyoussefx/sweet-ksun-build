@@ -82,8 +82,8 @@ PYEOF
 cat >> KernelSU-Next/kernel/extras.c <<'EOF'
 
 #include <linux/jump_label.h>
-DEFINE_STATIC_KEY_TRUE(ksu_is_init_rc_hook_enabled);
-DEFINE_STATIC_KEY_TRUE(ksu_is_input_hook_enabled);
+DEFINE_STATIC_KEY_FALSE(ksu_is_init_rc_hook_enabled);
+DEFINE_STATIC_KEY_FALSE(ksu_is_input_hook_enabled);
 void ksu_handle_vfs_fstat(int fd, loff_t *kstat_size_ptr) { }
 int ksu_handle_post_execveat_sucompat(int *fd, struct filename **filename_ptr,
 				      void *argv, void *envp, int *flags,
@@ -209,9 +209,19 @@ ARCH=arm64 scripts/kconfig/merge_config.sh -m -O out out/.config "$ROOT/config/b
 # Syscall-table hook needs >=4.17 and manual-hook integration is absent in
 # this tree; use tracepoint+kretprobe hook (KPROBES needs DEBUG_KERNEL).
 scripts/config --file out/.config \
-  --enable DEBUG_KERNEL --enable MODULES --enable KPROBES --enable BPF_SYSCALL --disable BPF_KPROBE_OVERRIDE --disable BPF_EVENTS --disable KPROBE_EVENTS --disable UPROBE_EVENTS --enable KRETPROBES \
+  --enable DEBUG_KERNEL --enable MODULES --enable KPROBES --enable BPF_SYSCALL --disable BPF_KPROBE_OVERRIDE --enable BPF_EVENTS --enable KPROBE_EVENTS --enable UPROBE_EVENTS --enable KRETPROBES \
   --enable KSU_KPROBES_HOOK \
   --disable KSU_MANUAL_HOOK --disable KSU_SYSCALL_TABLE_HOOK
+# Align with working SUperRyzeNS config (bootloop fix): no forced module
+# signatures (vendor modules rejected), larger log buffer, dev cmdline,
+# static usermodehelper path, KPTI on.
+scripts/config --file out/.config \
+  --disable MODULE_SIG_FORCE --disable MODULE_SIG_ALL --disable MODULE_SIG \
+  --set-val LOG_BUF_SHIFT 21 \
+  --set-str CMDLINE "ramoops_memreserve=4M" \
+  --set-str STATIC_USERMODEHELPER_PATH "/system/bin/micd" \
+  --enable UNMAP_KERNEL_AT_EL0 --enable DYNAMIC_DEBUG \
+  --disable PAGE_OWNER --disable DEBUG_FS
 make O=out ARCH=arm64 olddefconfig
 grep -E '^CONFIG_(KSU_MANUAL_HOOK|KSU_KPROBES_HOOK|KSU_SYSCALL_TABLE_HOOK)=' out/.config || true
 if grep -q '^CONFIG_KSU_SYSCALL_TABLE_HOOK=y' out/.config; then
@@ -271,7 +281,18 @@ for f in dtb.img dtbo.img; do
 done
 cp dtb.img dtb
 ls -lh Image* dtb.img dtbo.img
-rm -rf .github README.md
+rm -rf .github README.md modules ramdisk patch dtb
+cat > banner <<'BANNEREOF'
+======================================================
+                     XneverXOS
+======================================================
+              Sweet MIUI KSUN + SuSFS
+              ==========================
+                  kernel by XneverXOS
+======================================================
+processing...
+
+BANNEREOF
 cat > anykernel.sh <<'AK3EOF'
 ### AnyKernel3 Ramdisk Mod Script
 ## osm0sis @ xda-developers
@@ -279,7 +300,7 @@ cat > anykernel.sh <<'AK3EOF'
 ### AnyKernel setup
 # global properties
 properties() { '
-kernel.string=Sweet MIUI KSUN legacy SuSFS balanced TEST by Basma
+kernel.string=XneverXOS
 do.devicecheck=1
 do.modules=0
 do.systemless=1
@@ -290,7 +311,7 @@ device.name2=sweetin
 device.name3=
 device.name4=
 device.name5=
-supported.versions=16
+supported.versions=11 - 17
 supported.patchlevels=
 supported.vendorpatchlevels=
 '; } # end properties
@@ -331,7 +352,7 @@ AK3EOF
 grep -E '^(kernel.string|do.devicecheck|device.name|supported.versions|BLOCK|IS_SLOT)' anykernel.sh
 grep -q 'BLOCK=/dev/block/bootdevice/by-name/boot' anykernel.sh || { echo "ERROR: AK3 boot path wrong"; exit 1; }
 grep -q 'ExampleKernel\|omap_hsmmc' anykernel.sh && { echo "ERROR: AK3 template leftovers"; exit 1; } || true
-ZIPNAME="sweet-miui-ksun-legacy-susfs-balanced-TEST-$(date +%Y%m%d).zip"
+ZIPNAME="XneverXOS-sweet-miui-ksun-susfs-$(date +%Y%m%d).zip"
 zip -r9 "$OUTZIP/$ZIPNAME" . -x '.git/*' > /dev/null
 cd "$OUTZIP"
 sha256sum "$ZIPNAME" | tee "$ZIPNAME.sha256"
