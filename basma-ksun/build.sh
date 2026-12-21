@@ -53,11 +53,11 @@ export PATH="$(pwd)/../clang/bin:$(pwd)/../gcc64/bin:$(pwd)/../gcc32/bin:$PATH"
 export KBUILD_BUILD_USER=XneverXOS
 export KBUILD_BUILD_HOST=XneverXOS
 make O=out vendor/sweet_defconfig
-# Battery tuning fragment: smoother PELT (less freq spikes), keep HZ300/preempt/schedutil/O3/LTO
+# Battery tuning fragment: PELT16 for responsiveness/smoothness, keep HZ300/preempt/schedutil/O3/LTO + WQ power efficient
 cat > /tmp/battery.config <<'CFG'
 CONFIG_LOCALVERSION="-XneverXOS"
-CONFIG_PELT_UTIL_HALFLIFE_32=y
-# CONFIG_PELT_UTIL_HALFLIFE_16 is not set
+CONFIG_PELT_UTIL_HALFLIFE_16=y
+# CONFIG_PELT_UTIL_HALFLIFE_32 is not set
 CONFIG_WQ_POWER_EFFICIENT_DEFAULT=y
 CONFIG_CPU_FREQ_DEFAULT_GOV_SCHEDUTIL=y
 CONFIG_HZ_300=y
