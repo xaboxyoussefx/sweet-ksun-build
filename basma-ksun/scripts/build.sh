@@ -77,6 +77,22 @@ static void do_bpf_send_signal(struct irq_work *entry)
     print("do_bpf_send_signal handler added")
 PYEOF
 
+# Tree carries BakaSU manual-hook call sites; provide the missing symbols
+# (static keys + no-op handlers) so linking succeeds in kprobes mode.
+cat >> KernelSU-Next/kernel/extras.c <<'EOF'
+
+#include <linux/jump_label.h>
+DEFINE_STATIC_KEY_TRUE(ksu_is_init_rc_hook_enabled);
+DEFINE_STATIC_KEY_TRUE(ksu_is_input_hook_enabled);
+void ksu_handle_vfs_fstat(int fd, loff_t *kstat_size_ptr) { }
+int ksu_handle_post_execveat_sucompat(int *fd, struct filename **filename_ptr,
+				      void *argv, void *envp, int *flags,
+				      int *retval)
+{
+	return 0;
+}
+EOF
+
 echo "== Apply dual spoofed-manager patch =="
 python3 "$ROOT/patches/apply-dual-manager.py" KernelSU-Next/kernel/manager/throne_tracker.c
 grep -n 'vwreuv.ahbwas.myfkqz\|oniofa.tzhdoe.nvlsiv\|KSU_MANAGER_PACKAGE' \
