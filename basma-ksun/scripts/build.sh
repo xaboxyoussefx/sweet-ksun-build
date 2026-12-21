@@ -98,14 +98,25 @@ echo "== Apply dual spoofed-manager patch =="
 # MIUI tree SuSFS is v1.5.12; legacy-susfs-v2 driver needs SuSFS v2 API.
 # Port SuSFS v2.4.0 core files from staging-buildout; SuSFS is mandatory.
 echo "== Port SuSFS v2.4.0 core into MIUI tree =="
-for f in fs/susfs.c include/linux/susfs.h include/linux/susfs_def.h \
-  fs/stat.c fs/namei.c fs/readdir.c fs/namespace.c fs/proc_namespace.c \
-  fs/proc/task_mmu.c fs/proc/base.c fs/proc/cmdline.c security/selinux/avc.c \
-  kernel/sys.c fs/notify/fdinfo.c fs/proc/fd.c; do
+for f in fs/susfs.c include/linux/susfs.h include/linux/susfs_def.h; do
   curl -fsSL "https://raw.githubusercontent.com/tbyool/android_kernel_xiaomi_sm6150/staging-buildout/$f" -o "$f"
 done
 grep -m1 'SUSFS_VERSION' include/linux/susfs.h
 grep -q 'v2.4.0' include/linux/susfs.h || { echo "ERROR: SuSFS v2.4.0 port failed"; exit 1; }
+
+
+# Adapt MIUI fs/stat.c sus_kstat hook to SuSFS v2 API
+python3 - <<'PYEOF2'
+import pathlib, re
+f=pathlib.Path("fs/stat.c"); s=f.read_text()
+s=s.replace("extern void susfs_sus_ino_for_generic_fillattr(unsigned long ino, struct kstat *stat);",
+"extern bool susfs_is_inode_sus_kstat(struct inode *inode, bool *out_is_fuse);\nextern void susfs_sus_kstat_spoof_generic_fillattr(struct inode *inode, struct kstat *stat, u32 result_mask);")
+s=re.sub(r"\tif \(likely\(susfs_is_current_non_root_user_app_proc\(\)\).*?\n\t\}\n#endif",
+"\tif (susfs_is_current_app_uid()) { bool is_fuse=false; if (susfs_is_inode_sus_kstat(inode,&is_fuse)) susfs_sus_kstat_spoof_generic_fillattr(inode, stat, is_fuse ? STATX_SUS_KSTAT_FUSE : STATX_SUS_KSTAT); }\n#endif",s,flags=re.S)
+if '#include <linux/susfs_def.h>' not in s:
+    s=s.replace('#include <linux/fs.h>','#include <linux/fs.h>\n#ifdef CONFIG_KSU_SUSFS\n#include <linux/susfs_def.h>\n#endif',1)
+f.write_text(s); print("stat.c adapted")
+PYEOF2
 
 python3 "$ROOT/patches/apply-dual-manager.py" KernelSU-Next/kernel/manager/throne_tracker.c
 grep -n 'vwreuv.ahbwas.myfkqz\|oniofa.tzhdoe.nvlsiv\|KSU_MANAGER_PACKAGE' \
