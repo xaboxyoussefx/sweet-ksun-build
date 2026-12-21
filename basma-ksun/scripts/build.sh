@@ -118,6 +118,7 @@ cat >> include/linux/susfs_def.h <<'EOF2'
 #define DEFAULT_SUS_MNT_ID DEFAULT_KSU_MNT_ID
 #define DEFAULT_SUS_MNT_GROUP_ID DEFAULT_KSU_MNT_GROUP_ID
 #define DEFAULT_SUS_MNT_ID_FOR_KSU_PROC_UNSHARE 1000000
+static inline bool susfs_is_current_non_root_user_app_proc(void) { return susfs_is_current_proc_umounted_app(); }
 #endif
 EOF2
 
