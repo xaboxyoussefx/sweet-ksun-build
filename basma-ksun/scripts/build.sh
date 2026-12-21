@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build sweet test kernel: tbyool staging-buildout + KSUN legacy (SuSFS v2.4.0)
+# Build sweet test kernel: tbyool MIUI-buildout + KSUN legacy-susfs-v2 (SuSFS mandatory)
 # Balanced battery/smoothness, dual spoofed-manager support, thermals untouched.
 # Image-only AnyKernel3 ZIP (existing ramdisk + dtbo preserved).
 set -euo pipefail
@@ -8,7 +8,7 @@ set -euo pipefail
 trap "rc=\$?; if [ \$rc -ne 0 ]; then cd \"$GITHUB_WORKSPACE\" 2>/dev/null || true; { grep -inE \"error:|undefined symbol|fatal error\" build.log | head -50; echo ---TAIL---; tail -n 500 build.log; } > /tmp/last-failure.txt 2>/dev/null || true; git config user.email actions@github.com; git config user.name github-actions; git checkout -B logs 2>/dev/null || true; cp /tmp/last-failure.txt last-failure.txt 2>/dev/null || true; git add last-failure.txt; git commit -m \"build failure log\" || true; git push -f origin logs || true; fi; exit \$rc" EXIT
 
 KERNEL_REPO="${KERNEL_REPO:-https://github.com/tbyool/android_kernel_xiaomi_sm6150.git}"
-KERNEL_BRANCH="${KERNEL_BRANCH:-staging-buildout}"
+KERNEL_BRANCH="${KERNEL_BRANCH:-MIUI-buildout}"
 KSUN_REPO="${KSUN_REPO:-https://github.com/sidex15/KernelSU-Next.git}"
 KSUN_BRANCH="${KSUN_BRANCH:-legacy-susfs-v2}"
 # New spoofed manager (33767). Cert size/hash default in KSUN Kbuild:
@@ -33,11 +33,11 @@ cd kernel
 git log -1 --format='kernel HEAD %H %cs %s'
 # fs/nomount Kconfig comes from the NoMount submodule; init only that one
 # (KernelSU submodule is replaced below).
-git submodule update --init --depth 1 NoMount || git submodule update --init NoMount
+[ -d NoMount ] && git submodule update --init --depth 1 NoMount || echo 'no NoMount submodule in MIUI tree (ok)'
 head -5 Makefile
 
 echo "== Replace BakaSU submodule with KSUN legacy driver =="
-# Remove whatever drivers/kernelsu points to (BakaSU submodule/symlink).
+# Remove whatever drivers/kernelsu points to, if anything.
 if [ -L drivers/kernelsu ] || [ -e drivers/kernelsu ]; then
   git submodule deinit -f drivers/kernelsu 2>/dev/null || true
   rm -rf drivers/kernelsu .git/modules/drivers/kernelsu 2>/dev/null || true
@@ -117,6 +117,9 @@ clang --version | head -1
 echo "== Config: sweet_defconfig + balanced fragment =="
 make O=out ARCH=arm64 sweet_defconfig
 cp out/.config "$OUTZIP/base.config"
+if [ -f arch/arm64/configs/vendor/ksun.config ]; then
+  ARCH=arm64 scripts/kconfig/merge_config.sh -m -O out out/.config arch/arm64/configs/vendor/ksun.config
+fi
 ARCH=arm64 scripts/kconfig/merge_config.sh -m -O out out/.config "$ROOT/config/balanced.config"
 # Syscall-table hook needs >=4.17 and manual-hook integration is absent in
 # this tree; use tracepoint+kretprobe hook (KPROBES needs DEBUG_KERNEL).
@@ -129,6 +132,10 @@ grep -E '^CONFIG_(KSU_MANUAL_HOOK|KSU_KPROBES_HOOK|KSU_SYSCALL_TABLE_HOOK)=' out
 if grep -q '^CONFIG_KSU_SYSCALL_TABLE_HOOK=y' out/.config; then
   echo "ERROR: syscall-table hook still selected (needs >=4.17)"; exit 1
 fi
+grep -q '^CONFIG_KSU=y' out/.config || { echo "ERROR: CONFIG_KSU not enabled"; exit 1; }
+grep -q '^CONFIG_KSU_SUSFS=y' out/.config || { echo "ERROR: SuSFS mandatory but CONFIG_KSU_SUSFS not enabled"; exit 1; }
+echo "SuSFS: enabled in config"
+grep -m1 'SUSFS_VERSION' include/linux/susfs.h || true
 diff -u "$OUTZIP/base.config" out/.config > "$OUTZIP/config.diff" || true
 grep -E '^CONFIG_(KSU|SUSFS|KSU_SUSFS|PREEMPT=|HZ=|CPU_FREQ_DEFAULT|ZRAM|ANDROID_SIMPLE_LMK|WQ_POWER)' out/.config || true
 
@@ -172,18 +179,67 @@ cd AnyKernel3
 git checkout -- . 2>/dev/null || true
 rm -f Image Image.gz dtbo.img
 cp "$WORK/kernel/out/arch/arm64/boot/$IMAGE" "./$IMAGE"
-sed -i \
-  -e 's/^do.devicecheck=.*/do.devicecheck=1/' \
-  -e 's/^device.name1=.*/device.name1=sweet/' \
-  -e 's/^device.name2=.*/device.name2=sweetin/' \
-  -e 's/^device.name3=.*/device.name3=/' \
-  -e 's/^device.name4=.*/device.name4=/' \
-  -e 's/^device.name5=.*/device.name5=/' \
-  -e 's|^block=.*|block=/dev/block/bootdevice/by-name/boot;|' \
-  -e 's/^is_slot_device=.*/is_slot_device=0/' \
-  anykernel.sh
-grep -E '^(do.devicecheck|device.name|block|is_slot)' anykernel.sh
-ZIPNAME="sweet-ksun-legacy-susfs240-balanced-TEST-$(date +%Y%m%d).zip"
+rm -rf .github README.md
+cat > anykernel.sh <<'AK3EOF'
+### AnyKernel3 Ramdisk Mod Script
+## osm0sis @ xda-developers
+
+### AnyKernel setup
+# global properties
+properties() { '
+kernel.string=Sweet MIUI KSUN legacy SuSFS balanced TEST by Basma
+do.devicecheck=1
+do.modules=0
+do.systemless=1
+do.cleanup=1
+do.cleanuponabort=0
+device.name1=sweet
+device.name2=sweetin
+device.name3=
+device.name4=
+device.name5=
+supported.versions=16
+supported.patchlevels=
+supported.vendorpatchlevels=
+'; } # end properties
+
+### AnyKernel install
+## boot files attributes
+boot_attributes() {
+set_perm_recursive 0 0 755 644 $RAMDISK/*;
+set_perm_recursive 0 0 750 750 $RAMDISK/init* $RAMDISK/sbin;
+} # end attributes
+
+# boot shell variables
+BLOCK=/dev/block/bootdevice/by-name/boot;
+IS_SLOT_DEVICE=0;
+RAMDISK_COMPRESSION=auto;
+PATCH_VBMETA_FLAG=auto;
+
+# import functions/variables and setup patching - see for reference (DO NOT REMOVE)
+. tools/ak3-core.sh;
+
+ui_print " ";
+ui_print "Sweet MIUI KSUN legacy SuSFS balanced TEST by Basma";
+ui_print "Checking device...";
+ui_print "$(getprop ro.product.device)";
+ui_print "Checking Android version...";
+ANDROID_VER=$(getprop ro.build.version.release);
+ui_print "$ANDROID_VER";
+if [ "$ANDROID_VER" != "16" ]; then
+  abort "Unsupported Android version: $ANDROID_VER (need 16). Aborting...";
+fi;
+
+# boot install
+# Image-only: replace kernel only, preserve existing ramdisk, dtb and dtbo.
+dump_boot;
+write_boot;
+## end boot install
+AK3EOF
+grep -E '^(kernel.string|do.devicecheck|device.name|supported.versions|BLOCK|IS_SLOT)' anykernel.sh
+grep -q 'BLOCK=/dev/block/bootdevice/by-name/boot' anykernel.sh || { echo "ERROR: AK3 boot path wrong"; exit 1; }
+grep -q 'ExampleKernel\|omap_hsmmc' anykernel.sh && { echo "ERROR: AK3 template leftovers"; exit 1; } || true
+ZIPNAME="sweet-miui-ksun-legacy-susfs-balanced-TEST-$(date +%Y%m%d).zip"
 zip -r9 "$OUTZIP/$ZIPNAME" . -x '.git/*' > /dev/null
 cd "$OUTZIP"
 sha256sum "$ZIPNAME" | tee "$ZIPNAME.sha256"
