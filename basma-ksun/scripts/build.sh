@@ -162,12 +162,9 @@ cat >> fs/namespace.c <<'EOF7'
 int susfs_get_non_sus_mnt_id_from_mnt(struct mount *orig_mnt) { return orig_mnt->mnt_id; }
 struct vfsmount *susfs_get_non_sus_vfsmnt_from_vfsmnt(struct vfsmount *vfsmnt) { mntget(vfsmnt); return vfsmnt; }
 EOF7
-python3 - <<'PYEOF4'
-import pathlib
-f=pathlib.Path("fs/susfs.c"); s=f.read_text()
-s += "\nbool susfs_starts_with(const char *str, const char *prefix) { while (*prefix) { if (*str++ != *prefix++) return false; } return true; }\n"
-f.write_text(s)
-PYEOF4
+cat >> KernelSU-Next/kernel/extras.c <<'EOF8'
+bool susfs_starts_with(const char *str, const char *prefix) { while (*prefix) { if (*str++ != *prefix++) return false; } return true; }
+EOF8
 
 # Adapt MIUI fs/stat.c sus_kstat hook to SuSFS v2 API
 python3 - <<'PYEOF2'
