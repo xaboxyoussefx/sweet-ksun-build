@@ -80,6 +80,10 @@ PYEOF
 # Tree carries BakaSU manual-hook call sites; provide the missing symbols
 # (static keys + no-op handlers) so linking succeeds in kprobes mode.
 cat >> KernelSU-Next/kernel/extras.c <<'EOF'
+const char *ksu_spoofed_manager_packages[] = {
+	"vwreuv.ahbwas.myfkqz",
+	"oniofa.tzhdoe.nvlsiv",
+};
 
 #include <linux/jump_label.h>
 DEFINE_STATIC_KEY_TRUE(ksu_is_init_rc_hook_enabled);
@@ -117,7 +121,7 @@ clang --version | head -1
 echo "== Config: sweet_defconfig + balanced fragment =="
 make O=out ARCH=arm64 sweet_defconfig
 cp out/.config "$OUTZIP/base.config"
-ARCH=arm64 scripts/kconfig/merge_config.sh -O out out/.config "$ROOT/config/balanced.config" || true
+ARCH=arm64 scripts/kconfig/merge_config.sh -m -O out out/.config "$ROOT/config/balanced.config"
 # Syscall-table hook needs >=4.17 and manual-hook integration is absent in
 # this tree; use tracepoint+kretprobe hook (KPROBES needs DEBUG_KERNEL).
 scripts/config --file out/.config \
