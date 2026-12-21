@@ -79,7 +79,7 @@ cp kernel/out/arch/arm64/boot/dtb.img AnyKernel3/dtb.img
 cd AnyKernel3
 printf '================================
           XneverXOS
-   sweet (ryzens battery)
+   sweet (battery smooth)
 ================================
 ' > banner; sed -i 's/^kernel.string=.*/kernel.string=XneverXOS/' anykernel.sh
 grep -nE 'kernel.string|BLOCK=|IS_SLOT_DEVICE|device.name|supported.versions|do.devicecheck|do.modules|do.systemless' anykernel.sh || true
