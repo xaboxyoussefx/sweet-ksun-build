@@ -74,10 +74,12 @@ echo "== Config: sweet_defconfig + balanced fragment =="
 make O=out ARCH=arm64 sweet_defconfig
 cp out/.config "$OUTZIP/base.config"
 ARCH=arm64 scripts/kconfig/merge_config.sh -O out out/.config "$ROOT/config/balanced.config" || true
-# KPROBES cannot be enabled on this tree and syscall-table hook needs >=4.17;
-# use manual hook mode (tree carries the manual hook integration).
+# Syscall-table hook needs >=4.17 and manual-hook integration is absent in
+# this tree; use tracepoint+kretprobe hook (KPROBES needs DEBUG_KERNEL).
 scripts/config --file out/.config \
-  --enable KSU_MANUAL_HOOK --disable KSU_SYSCALL_TABLE_HOOK
+  --enable DEBUG_KERNEL --enable KPROBES --enable KRETPROBES \
+  --enable KSU_KPROBES_HOOK \
+  --disable KSU_MANUAL_HOOK --disable KSU_SYSCALL_TABLE_HOOK
 make O=out ARCH=arm64 olddefconfig
 grep -E '^CONFIG_(KSU_MANUAL_HOOK|KSU_KPROBES_HOOK|KSU_SYSCALL_TABLE_HOOK)=' out/.config || true
 if grep -q '^CONFIG_KSU_SYSCALL_TABLE_HOOK=y' out/.config; then
