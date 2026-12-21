@@ -1,0 +1,132 @@
+#!/bin/bash
+# Build sweet test kernel: tbyool staging-buildout + KSUN legacy (SuSFS v2.4.0)
+# Balanced battery/smoothness, dual spoofed-manager support, thermals untouched.
+# Image-only AnyKernel3 ZIP (existing ramdisk + dtbo preserved).
+set -euo pipefail
+
+KERNEL_REPO="${KERNEL_REPO:-https://github.com/tbyool/android_kernel_xiaomi_sm6150.git}"
+KERNEL_BRANCH="${KERNEL_BRANCH:-staging-buildout}"
+KSUN_REPO="${KSUN_REPO:-https://github.com/sidex15/KernelSU-Next.git}"
+KSUN_BRANCH="${KSUN_BRANCH:-legacy-susfs-v2}"
+# New spoofed manager (33767). Cert size/hash default in KSUN Kbuild:
+#   KSU_NEXT_MANAGER_SIZE=0x3e6
+#   KSU_NEXT_MANAGER_HASH=79e590113c4c4c0c222978e413a5faa801666957b1212a328e46c00c69821bf7
+# Secondary package oniofa.tzhdoe.nvlsiv is added by patches/apply-dual-manager.py.
+export KSU_MANAGER_PACKAGE="vwreuv.ahbwas.myfkqz"
+export ARCH=arm64
+export KBUILD_BUILD_USER="aboanas"
+export KBUILD_BUILD_HOST="github-actions"
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT/.."
+WORK="$ROOT/work"
+mkdir -p "$WORK" "$PWD/out-zip"
+OUTZIP="$PWD/out-zip"
+cd "$WORK"
+
+echo "== Clone kernel ($KERNEL_BRANCH) =="
+[ -d kernel ] || git clone --depth 1 --branch "$KERNEL_BRANCH" "$KERNEL_REPO" kernel
+cd kernel
+git log -1 --format='kernel HEAD %H %cs %s'
+head -5 Makefile
+
+echo "== Replace BakaSU submodule with KSUN legacy driver =="
+# Remove whatever drivers/kernelsu points to (BakaSU submodule/symlink).
+if [ -L drivers/kernelsu ] || [ -e drivers/kernelsu ]; then
+  git submodule deinit -f drivers/kernelsu 2>/dev/null || true
+  rm -rf drivers/kernelsu .git/modules/drivers/kernelsu 2>/dev/null || true
+fi
+[ -d KernelSU-Next ] || git clone --branch "$KSUN_BRANCH" "$KSUN_REPO" KernelSU-Next
+git -C KernelSU-Next log -1 --format='ksun HEAD %H %cs %s'
+ln -s ../KernelSU-Next/kernel drivers/kernelsu
+grep -q 'kernelsu' drivers/Makefile || echo 'obj-$(CONFIG_KSU) += kernelsu/' >> drivers/Makefile
+grep -q 'drivers/kernelsu/Kconfig' drivers/Kconfig || \
+  sed -i '/endmenu/i source "drivers/kernelsu/Kconfig"' drivers/Kconfig
+
+echo "== Apply dual spoofed-manager patch =="
+python3 "$ROOT/patches/apply-dual-manager.py" KernelSU-Next/kernel/manager/throne_tracker.c
+grep -n 'vwreuv.ahbwas.myfkqz\|oniofa.tzhdoe.nvlsiv\|KSU_MANAGER_PACKAGE' \
+  KernelSU-Next/kernel/manager/throne_tracker.c || true
+
+echo "== Toolchain: crDroid clang r547379 + Eva GCC (same as tree compile.sh) =="
+[ -d clang ] || git clone --depth 1 -b 15.0 \
+  https://gitlab.com/crdroidandroid/android_prebuilts_clang_host_linux-x86_clang-r547379.git clang
+if [ ! -d gcc64 ] || [ ! -d gcc32 ]; then
+  ASSET_URLS=$(curl -s "https://api.github.com/repos/mvaisakh/gcc-build/releases/latest" \
+    | grep browser_download_url | cut -d '"' -f 4 | grep -E 'eva-gcc-arm.*\.xz')
+  for url in $ASSET_URLS; do wget -q --content-disposition -L "$url"; done
+  for f in eva-gcc-arm*.xz; do
+    if [[ "$f" == *arm64* ]]; then tar -xf "$f" && mv gcc-arm64 gcc64;
+    else tar -xf "$f" && mv gcc-arm gcc32; fi
+    rm -f "$f"
+  done
+fi
+export PATH="$PWD/clang/bin:$PWD/gcc64/bin:$PWD/gcc32/bin:/usr/bin:$PATH"
+clang --version | head -1
+
+echo "== Config: sweet_defconfig + balanced fragment =="
+make O=out ARCH=arm64 sweet_defconfig
+cp out/.config "$OUTZIP/base.config"
+ARCH=arm64 scripts/kconfig/merge_config.sh -O out out/.config "$ROOT/config/balanced.config" || true
+make O=out ARCH=arm64 olddefconfig
+diff -u "$OUTZIP/base.config" out/.config > "$OUTZIP/config.diff" || true
+grep -E '^CONFIG_(KSU|SUSFS|KSU_SUSFS|PREEMPT=|HZ=|CPU_FREQ_DEFAULT|ZRAM|ANDROID_SIMPLE_LMK|WQ_POWER)' out/.config || true
+
+echo "== Thermal untouched check (must be empty) =="
+git diff --stat -- '*thermal*' 'arch/arm64/boot/dts/*' > "$OUTZIP/thermal.diff" || true
+if [ -s "$OUTZIP/thermal.diff" ]; then
+  echo "ERROR: thermal/dt files modified:"; cat "$OUTZIP/thermal.diff"; exit 1
+fi
+echo "thermal/dt: untouched vs base"
+
+echo "== Build =="
+make -j"$(nproc)" O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 \
+  CROSS_COMPILE="$PWD/gcc64/bin/aarch64-elf-" \
+  CROSS_COMPILE_COMPAT="$PWD/gcc32/bin/arm-eabi-"
+
+ls -lh out/arch/arm64/boot/
+IMAGE=""
+for c in Image.gz Image; do
+  [ -f "out/arch/arm64/boot/$c" ] && IMAGE="$c" && break
+done
+[ -n "$IMAGE" ] || { echo "ERROR: no Image produced"; exit 1; }
+
+echo "== Verify built kernel =="
+{
+  echo "image: $IMAGE"
+  strings "out/arch/arm64/boot/Image" 2>/dev/null | grep -m1 'Linux version' || true
+  echo "-- manager packages embedded --"
+  strings "out/arch/arm64/boot/Image" | grep -E 'vwreuv\.ahbwas\.myfkqz|oniofa\.tzhdoe\.nvlsiv' || \
+    echo "WARNING: manager package strings not found in Image"
+  echo "-- IKCONFIG --"
+  if [ -x scripts/extract-ikconfig ]; then
+    scripts/extract-ikconfig "out/arch/arm64/boot/Image" > "$OUTZIP/ikconfig.txt" || true
+    grep -E '^CONFIG_(KSU|SUSFS)' "$OUTZIP/ikconfig.txt" || true
+  fi
+} | tee "$OUTZIP/verify.txt"
+
+echo "== Package AnyKernel3 (Image-only, ramdisk + dtbo preserved) =="
+cd "$WORK"
+[ -d AnyKernel3 ] || git clone --depth 1 https://github.com/osm0sis/AnyKernel3.git
+cd AnyKernel3
+git checkout -- . 2>/dev/null || true
+rm -f Image Image.gz dtbo.img
+cp "$WORK/kernel/out/arch/arm64/boot/$IMAGE" "./$IMAGE"
+sed -i \
+  -e 's/^do.devicecheck=.*/do.devicecheck=1/' \
+  -e 's/^device.name1=.*/device.name1=sweet/' \
+  -e 's/^device.name2=.*/device.name2=sweetin/' \
+  -e 's/^device.name3=.*/device.name3=/' \
+  -e 's/^device.name4=.*/device.name4=/' \
+  -e 's/^device.name5=.*/device.name5=/' \
+  -e 's|^block=.*|block=/dev/block/bootdevice/by-name/boot;|' \
+  -e 's/^is_slot_device=.*/is_slot_device=0/' \
+  anykernel.sh
+grep -E '^(do.devicecheck|device.name|block|is_slot)' anykernel.sh
+ZIPNAME="sweet-ksun-legacy-susfs240-balanced-TEST-$(date +%Y%m%d).zip"
+zip -r9 "$OUTZIP/$ZIPNAME" . -x '.git/*' > /dev/null
+cd "$OUTZIP"
+sha256sum "$ZIPNAME" | tee "$ZIPNAME.sha256"
+unzip -l "$ZIPNAME"
+echo "DONE: $ZIPNAME"
+echo "NOTE: local/CI build success is not proof it boots on the HyperOS port. Backup boot+dtbo before flashing."
