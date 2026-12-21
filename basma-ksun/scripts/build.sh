@@ -138,6 +138,25 @@ s=s.replace("susfs_is_avc_log_spoofing_enabled))",
 f.write_text(s); print("avc.c adapted")
 PYEOF3
 
+
+# Compat symbols: MIUI hooks (SuSFS v1 names) + SuSFS v2 needs
+cat >> fs/statfs.c <<'EOF4'
+int statfs_by_dentry_wrapper(struct dentry *dentry, struct kstatfs *buf) { return statfs_by_dentry(dentry, buf); }
+int calculate_f_flags_wrapper(struct vfsmount *mnt) { return calculate_f_flags(mnt); }
+EOF4
+cat >> fs/susfs.c <<'EOF5'
+u32 susfs_kernel_sid;
+bool susfs_is_base_dentry_android_data_dir(struct dentry *dentry) { return false; }
+bool susfs_is_base_dentry_sdcard_dir(struct dentry *dentry) { return false; }
+bool susfs_is_sus_android_data_d_name_found(unsigned long ino) { return false; }
+bool susfs_is_sus_sdcard_d_name_found(unsigned long ino) { return false; }
+struct filename *susfs_get_redirected_path(unsigned long ino) { return ERR_PTR(-ENOENT); }
+void susfs_sus_ino_for_show_map_vma(unsigned long ino, dev_t *out_dev, unsigned long *out_ino) { }
+EOF5
+cat >> KernelSU-Next/kernel/extras.c <<'EOF6'
+void ksu_handle_vfs_read(struct file *file, char __user *buf, size_t count, loff_t *pos) { }
+EOF6
+
 # Adapt MIUI fs/stat.c sus_kstat hook to SuSFS v2 API
 python3 - <<'PYEOF2'
 import pathlib, re
