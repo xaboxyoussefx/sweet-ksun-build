@@ -219,6 +219,13 @@ cd AnyKernel3
 git checkout -- . 2>/dev/null || true
 rm -f Image Image.gz dtbo.img
 cp "$WORK/kernel/out/arch/arm64/boot/$IMAGE" "./$IMAGE"
+# dtb + dtbo from MIUI tree build output (mandatory, like SUperRyzeNS zip)
+for f in dtb.img dtbo.img; do
+  [ -f "$WORK/kernel/out/arch/arm64/boot/$f" ] || { echo "ERROR: $f not built"; exit 1; }
+  cp "$WORK/kernel/out/arch/arm64/boot/$f" "./$f"
+done
+cp dtb.img dtb
+ls -lh Image* dtb.img dtbo.img
 rm -rf .github README.md
 cat > anykernel.sh <<'AK3EOF'
 ### AnyKernel3 Ramdisk Mod Script
@@ -271,7 +278,7 @@ if [ "$ANDROID_VER" != "16" ]; then
 fi;
 
 # boot install
-# Image-only: replace kernel only, preserve existing ramdisk, dtb and dtbo.
+# Replace kernel + dtb, flash dtbo partition, preserve existing ramdisk.
 dump_boot;
 write_boot;
 ## end boot install
