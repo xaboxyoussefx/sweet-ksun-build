@@ -105,6 +105,19 @@ grep -m1 'SUSFS_VERSION' include/linux/susfs.h
 grep -q 'v2.4.0' include/linux/susfs.h || { echo "ERROR: SuSFS v2.4.0 port failed"; exit 1; }
 
 
+
+# Compat defines for MIUI hook files using SuSFS v1 names, mapped to v2 flags
+cat >> include/linux/susfs_def.h <<'EOF2'
+#ifndef BIT_SUS_PATH
+#define BIT_SUS_PATH (1UL << AS_FLAGS_SUS_PATH)
+#define BIT_SUS_MOUNT (1UL << AS_FLAGS_SUS_MOUNT)
+#define BIT_SUS_KSTAT (1UL << AS_FLAGS_SUS_KSTAT)
+#define BIT_OPEN_REDIRECT (1UL << AS_FLAGS_OPEN_REDIRECT)
+#define BIT_SUS_MAPS (1UL << AS_FLAGS_SUS_MAP)
+#define ND_STATE_LAST_SDCARD_SUS_PATH 128
+#endif
+EOF2
+
 # Adapt MIUI fs/stat.c sus_kstat hook to SuSFS v2 API
 python3 - <<'PYEOF2'
 import pathlib, re
