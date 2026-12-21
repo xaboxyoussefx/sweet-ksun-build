@@ -54,6 +54,29 @@ sed -i -E 's/register_trace_prio_sys_enter\(([^,]+), NULL, [^)]+\)/register_trac
   KernelSU-Next/kernel/hook/hook_manager.c
 grep -n 'register_trace.*sys_' KernelSU-Next/kernel/hook/hook_manager.c || true
 
+# Tree backport lacks do_bpf_send_signal() (only its irq_work init, under
+# CONFIG_MODULES); add the missing handler.
+python3 - <<'PYEOF'
+import pathlib
+f = pathlib.Path("kernel/trace/bpf_trace.c")
+t = f.read_text()
+if "static void do_bpf_send_signal" not in t:
+    handler = """
+static void do_bpf_send_signal(struct irq_work *entry)
+{
+	struct send_signal_irq_work *work =
+		container_of(entry, struct send_signal_irq_work, irq_work);
+
+	group_send_sig_info(work->sig, SEND_SIG_PRIV, work->task, work->type);
+}
+
+"""
+    t = t.replace("static int __init send_signal_irq_work_init(void)",
+                  handler + "static int __init send_signal_irq_work_init(void)", 1)
+    f.write_text(t)
+    print("do_bpf_send_signal handler added")
+PYEOF
+
 echo "== Apply dual spoofed-manager patch =="
 python3 "$ROOT/patches/apply-dual-manager.py" KernelSU-Next/kernel/manager/throne_tracker.c
 grep -n 'vwreuv.ahbwas.myfkqz\|oniofa.tzhdoe.nvlsiv\|KSU_MANAGER_PACKAGE' \
