@@ -126,6 +126,18 @@ static inline bool susfs_is_current_non_root_user_app_proc(void) { return susfs_
 #endif
 EOF2
 
+
+# MIUI avc.c defines bool susfs_is_avc_log_spoofing_enabled; SuSFS v2 uses static key
+python3 - <<'PYEOF3'
+import pathlib
+f=pathlib.Path("security/selinux/avc.c"); s=f.read_text()
+s=s.replace("bool susfs_is_avc_log_spoofing_enabled = false;",
+"extern struct static_key_false susfs_is_avc_log_spoofing_enabled;")
+s=s.replace("susfs_is_avc_log_spoofing_enabled))",
+"static_branch_unlikely(&susfs_is_avc_log_spoofing_enabled)))")
+f.write_text(s); print("avc.c adapted")
+PYEOF3
+
 # Adapt MIUI fs/stat.c sus_kstat hook to SuSFS v2 API
 python3 - <<'PYEOF2'
 import pathlib, re
