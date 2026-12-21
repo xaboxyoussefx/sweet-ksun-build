@@ -32,8 +32,8 @@ t=t.replace('is_ksun_apk(np->package) || is_spoof1_apk(np->package)','is_ksun_ap
 assert 'vwreuv.ahbwas.myfkqz' in t and 'oniofa.tzhdoe.nvlsiv' in t
 p.write_text(t); print('dual manager patch ok')
 PY
-# KSUN version report aligned to manager 33767 (32735+1032)
-sed -i 's/^KSU_KSUN_OFFSET := 911/KSU_KSUN_OFFSET := 1032/' drivers/kernelsu/Makefile
+# KSUN version report aligned to manager 33768 (32735+1033)
+sed -i 's/^KSU_KSUN_OFFSET := 911/KSU_KSUN_OFFSET := 1033/' drivers/kernelsu/Makefile
 grep KSU_KSUN_OFFSET drivers/kernelsu/Makefile
 # NoMount (dev workflow)
 curl -LSs "https://raw.githubusercontent.com/maxsteeel/nomount/refs/heads/dev/kernel/setup.sh" | bash -s master || echo "NoMount setup failed, continuing as dev tree may already include it"
@@ -74,7 +74,11 @@ cp kernel/out/arch/arm64/boot/Image.gz AnyKernel3/Image.gz
 cp kernel/out/arch/arm64/boot/dtbo.img AnyKernel3/dtbo.img
 cp kernel/out/arch/arm64/boot/dtb.img AnyKernel3/dtb.img
 cd AnyKernel3
-sed -i 's/SUperRyzeNS/XneverXOS/g; s/slipzSIX/XneverXOS/g; s/slipzsix/XneverXOS/g' anykernel.sh || true
+printf '================================
+          XneverXOS
+   sweet (ryzens battery)
+================================
+' > banner; sed -i 's/^kernel.string=.*/kernel.string=XneverXOS/' anykernel.sh
 grep -nE 'kernel.string|BLOCK=|IS_SLOT_DEVICE|device.name|supported.versions|do.devicecheck|do.modules|do.systemless' anykernel.sh || true
 cd ..
 ZIP=XneverXOS-sweet-ryzens-battery-$(date +%Y%m%d).zip
