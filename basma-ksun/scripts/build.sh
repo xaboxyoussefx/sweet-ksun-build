@@ -74,7 +74,14 @@ echo "== Config: sweet_defconfig + balanced fragment =="
 make O=out ARCH=arm64 sweet_defconfig
 cp out/.config "$OUTZIP/base.config"
 ARCH=arm64 scripts/kconfig/merge_config.sh -O out out/.config "$ROOT/config/balanced.config" || true
+scripts/config --file out/.config \
+  --enable KPROBES --enable KRETPROBES \
+  --enable KSU_KPROBES_HOOK --disable KSU_SYSCALL_TABLE_HOOK
 make O=out ARCH=arm64 olddefconfig
+grep -E '^CONFIG_(KPROBES|KRETPROBES|KSU_KPROBES_HOOK|KSU_SYSCALL_TABLE_HOOK)=' out/.config || true
+if grep -q '^CONFIG_KSU_SYSCALL_TABLE_HOOK=y' out/.config; then
+  echo "ERROR: syscall-table hook still selected (needs >=4.17)"; exit 1
+fi
 diff -u "$OUTZIP/base.config" out/.config > "$OUTZIP/config.diff" || true
 grep -E '^CONFIG_(KSU|SUSFS|KSU_SUSFS|PREEMPT=|HZ=|CPU_FREQ_DEFAULT|ZRAM|ANDROID_SIMPLE_LMK|WQ_POWER)' out/.config || true
 
