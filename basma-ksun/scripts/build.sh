@@ -82,7 +82,7 @@ ARCH=arm64 scripts/kconfig/merge_config.sh -O out out/.config "$ROOT/config/bala
 # Syscall-table hook needs >=4.17 and manual-hook integration is absent in
 # this tree; use tracepoint+kretprobe hook (KPROBES needs DEBUG_KERNEL).
 scripts/config --file out/.config \
-  --enable DEBUG_KERNEL --enable MODULES --enable KPROBES --enable BPF_SYSCALL --disable BPF_KPROBE_OVERRIDE --enable KRETPROBES \
+  --enable DEBUG_KERNEL --enable MODULES --enable KPROBES --enable BPF_SYSCALL --disable BPF_KPROBE_OVERRIDE --disable BPF_EVENTS --disable KPROBE_EVENTS --disable UPROBE_EVENTS --enable KRETPROBES \
   --enable KSU_KPROBES_HOOK \
   --disable KSU_MANUAL_HOOK --disable KSU_SYSCALL_TABLE_HOOK
 make O=out ARCH=arm64 olddefconfig
