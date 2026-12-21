@@ -49,6 +49,11 @@ grep -q 'kernelsu' drivers/Makefile || echo 'obj-$(CONFIG_KSU) += kernelsu/' >> 
 grep -q 'drivers/kernelsu/Kconfig' drivers/Kconfig || \
   sed -i '/endmenu/i source "drivers/kernelsu/Kconfig"' drivers/Kconfig
 
+# 4.14 compat: tracepoint priority registration API does not exist yet.
+sed -i -E 's/register_trace_prio_sys_enter\(([^,]+), NULL, [^)]+\)/register_trace_sys_enter(\1, NULL)/; s/register_trace_prio_sys_exit\(([^,]+), NULL, [^)]+\)/register_trace_sys_exit(\1, NULL)/' \
+  KernelSU-Next/kernel/hook/hook_manager.c
+grep -n 'register_trace.*sys_' KernelSU-Next/kernel/hook/hook_manager.c || true
+
 echo "== Apply dual spoofed-manager patch =="
 python3 "$ROOT/patches/apply-dual-manager.py" KernelSU-Next/kernel/manager/throne_tracker.c
 grep -n 'vwreuv.ahbwas.myfkqz\|oniofa.tzhdoe.nvlsiv\|KSU_MANAGER_PACKAGE' \
@@ -77,7 +82,7 @@ ARCH=arm64 scripts/kconfig/merge_config.sh -O out out/.config "$ROOT/config/bala
 # Syscall-table hook needs >=4.17 and manual-hook integration is absent in
 # this tree; use tracepoint+kretprobe hook (KPROBES needs DEBUG_KERNEL).
 scripts/config --file out/.config \
-  --enable DEBUG_KERNEL --enable MODULES --enable KPROBES --enable KRETPROBES \
+  --enable DEBUG_KERNEL --enable MODULES --enable KPROBES --enable BPF_SYSCALL --disable BPF_KPROBE_OVERRIDE --enable KRETPROBES \
   --enable KSU_KPROBES_HOOK \
   --disable KSU_MANUAL_HOOK --disable KSU_SYSCALL_TABLE_HOOK
 make O=out ARCH=arm64 olddefconfig
