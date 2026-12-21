@@ -23,10 +23,8 @@ PACKAGES = ["vwreuv.ahbwas.myfkqz", "oniofa.tzhdoe.nvlsiv"]
 BLOCK = """
 /* Spoofed manager packages accepted by signature verification
  * (is_manager_apk cert size/hash check is unchanged and gates both). */
-static const char *const ksu_spoofed_manager_packages[] __used = {
-	"vwreuv.ahbwas.myfkqz",
-	"oniofa.tzhdoe.nvlsiv",
-};
+const char ksu_spoofed_manager_packages[] =
+	"vwreuv.ahbwas.myfkqz oniofa.tzhdoe.nvlsiv";
 """
 
 def main() -> int:

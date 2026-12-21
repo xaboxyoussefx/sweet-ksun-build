@@ -80,10 +80,6 @@ PYEOF
 # Tree carries BakaSU manual-hook call sites; provide the missing symbols
 # (static keys + no-op handlers) so linking succeeds in kprobes mode.
 cat >> KernelSU-Next/kernel/extras.c <<'EOF'
-const char *ksu_spoofed_manager_packages[] = {
-	"vwreuv.ahbwas.myfkqz",
-	"oniofa.tzhdoe.nvlsiv",
-};
 
 #include <linux/jump_label.h>
 DEFINE_STATIC_KEY_TRUE(ksu_is_init_rc_hook_enabled);
