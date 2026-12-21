@@ -1,1 +1,85 @@
-IyEvYmluL2Jhc2gKc2V0IC1ldW8gcGlwZWZhaWwKIyBYbmV2ZXJYT1M6IGRldiBzb3VyY2Ugc2xpcHpzaXgvc3dlZXQtcnl6ZW5zIE1JVUkgdmFyaWFudCArIGJhdHRlcnkgdHVuaW5nICsgZHVhbCBzcG9vZiBtYW5hZ2Vycwp0cmFwICdlY2hvIEJVSUxEX0ZBSUxFRDsgdGFpbCAtbiAyMDAgYnVpbGQubG9nIDI+L2Rldi9udWxsIHwgZ3JlcCAtaUUgImVycm9yOnx1bmRlZmluZWR8ZmF0YWwiIHwgaGVhZCAtNTAgfHwgdHJ1ZScgRVJSCmV4ZWMgPiA+KHRlZSAtYSBidWlsZC5sb2cpIDI+JjEKc3VkbyBhcHQgdXBkYXRlIC15CnN1ZG8gYXB0IGluc3RhbGwgLXkgYmMgY3BpbyBmbGV4IGJpc29uIGdpdCBweXRob24taXMtcHl0aG9uMyB0YXIgcGVybCB3Z2V0IGN1cmwgbHo0IGxpYnNzbC1kZXYgbGlieG1sMiB6c3RkIHppcApnaXQgY2xvbmUgLS1kZXB0aD0xIGh0dHBzOi8vZ2l0aHViLmNvbS9zbGlwenNpeC9zd2VldC1yeXplbnMuZ2l0IGtlcm5lbApjZCBrZXJuZWwKIyBNSVVJIGRpbWVuc2lvbiAoZGV2IHdvcmtmbG93KQpzZWQgLWkgJ3MvcWNvbSxtZHNzLXBhbi1waHlzaWNhbC13aWR0aC1kaW1lbnNpb24gPSA8Njk+OyQvcWNvbSxtZHNzLXBhbi1waHlzaWNhbC13aWR0aC1kaW1lbnNpb24gPSA8Njk1PjsvJyBhcmNoL2FybTY0L2Jvb3QvZHRzL3Fjb20vZHNpLXBhbmVsLWs2LTM4LTBjLTBhLWZoZC1kc2MtdmlkZW8uZHRzaSB8fCB0cnVlCnNlZCAtaSAncy9xY29tLG1kc3MtcGFuLXBoeXNpY2FsLWhlaWdodC1kaW1lbnNpb24gPSA8MTU0PjskL3Fjb20sbWRzcy1wYW4tcGh5c2ljYWwtaGVpZ2h0LWRpbWVuc2lvbiA9IDwxNTQ2PjsvJyBhcmNoL2FybTY0L2Jvb3QvZHRzL3Fjb20vZHNpLXBhbmVsLWs2LTM4LTBjLTBhLWZoZC1kc2MtdmlkZW8uZHRzaSB8fCB0cnVlCiMgRHVhbCBzcG9vZiBtYW5hZ2VycyAoYWRkaXRpdmUsIHNpZ25hdHVyZSB2ZXJpZmljYXRpb24gdW50b3VjaGVkKQpweXRob24zIC0gPDwnUFknCmltcG9ydCBwYXRobGliCnA9cGF0aGxpYi5QYXRoKCdkcml2ZXJzL2tlcm5lbHN1L21hbmFnZXIvdGhyb25lX3RyYWNrZXIuYycpOyB0PXAucmVhZF90ZXh0KCkKdD10LnJlcGxhY2UoJyNkZWZpbmUgaXNfc3Bvb2YyX2Fwayh0Z3QpIGV4dHJhX21hbmFnZXJfYXBrKHRndCwgImRwZGx1dS5rYm9mc2cuaHhwZHZkIikgLy8gQmFrYVNVIFNwb29mJywKJyNkZWZpbmUgaXNfc3Bvb2YyX2Fwayh0Z3QpIGV4dHJhX21hbmFnZXJfYXBrKHRndCwgImRwZGx1dS5rYm9mc2cuaHhwZHZkIikgLy8gQmFrYVNVIFNwb29mXG4jZGVmaW5lIGlzX3Nwb29mM19hcGsodGd0KSBleHRyYV9tYW5hZ2VyX2Fwayh0Z3QsICJ2d3JldXYuYWhid2FzLm15ZmtxeiIpIC8vIEtTVU4gU3Bvb2YgMzM3NjdcbiNkZWZpbmUgaXNfc3Bvb2Y0X2Fwayh0Z3QpIGV4dHJhX21hbmFnZXJfYXBrKHRndCwgIm9uaW9mYS50emhkb2UubnZsc2l2IikgLy8gS1NVTiBTcG9vZiBjdXJyZW50JykKdD10LnJlcGxhY2UoJ2lzX3Nwb29mMV9hcGsodGd0KSB8fCBpc19zcG9vZjJfYXBrKHRndCkpJywnaXNfc3Bvb2YxX2Fwayh0Z3QpIHx8IGlzX3Nwb29mMl9hcGsodGd0KSB8fCBpc19zcG9vZjNfYXBrKHRndCkgfHwgaXNfc3Bvb2Y0X2Fwayh0Z3QpKScpCnQ9dC5yZXBsYWNlKCdpc19rc3VuX2FwayhucC0+cGFja2FnZSkgfHwgaXNfc3Bvb2YxX2FwayhucC0+cGFja2FnZSknLCdpc19rc3VuX2FwayhucC0+cGFja2FnZSkgfHwgaXNfc3Bvb2YxX2FwayhucC0+cGFja2FnZSkgfHwgaXNfc3Bvb2YzX2FwayhucC0+cGFja2FnZSkgfHwgaXNfc3Bvb2Y0X2FwayhucC0+cGFja2FnZSknKQphc3NlcnQgJ3Z3cmV1di5haGJ3YXMubXlma3F6JyBpbiB0IGFuZCAnb25pb2ZhLnR6aGRvZS5udmxzaXYnIGluIHQKcC53cml0ZV90ZXh0KHQpOyBwcmludCgnZHVhbCBtYW5hZ2VyIHBhdGNoIG9rJykKUFkKIyBLU1VOIHZlcnNpb24gcmVwb3J0IGFsaWduZWQgdG8gbWFuYWdlciAzMzc2NyAoMzI3MzUrMTAzMikKc2VkIC1pICdzL15LU1VfS1NVTl9PRkZTRVQgOj0gOTExL0tTVV9LU1VOX09GRlNFVCA6PSAxMDMyLycgZHJpdmVycy9rZXJuZWxzdS9NYWtlZmlsZQpncmVwIEtTVV9LU1VOX09GRlNFVCBkcml2ZXJzL2tlcm5lbHN1L01ha2VmaWxlCiMgTm9Nb3VudCAoZGV2IHdvcmtmbG93KQpjdXJsIC1MU3MgImh0dHBzOi8vcmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbS9tYXhzdGVlZWwvbm9tb3VudC9yZWZzL2hlYWRzL2Rldi9rZXJuZWwvc2V0dXAuc2giIHwgYmFzaCAtcyBtYXN0ZXIgfHwgZWNobyAiTm9Nb3VudCBzZXR1cCBmYWlsZWQsIGNvbnRpbnVpbmcgYXMgZGV2IHRyZWUgbWF5IGFscmVhZHkgaW5jbHVkZSBpdCIKIyBUb29sY2hhaW5zIChkZXYgd29ya2Zsb3cpCm1rZGlyIC1wIC4uL2NsYW5nICYmIGNkIC4uL2NsYW5nCmN1cmwgLUwgLS1mYWlsIC0tcmV0cnkgMyAtbyBjbGFuZy50YXIuenN0IGh0dHBzOi8vZ2l0aHViLmNvbS9OZXV0cm9uLVRvb2xjaGFpbnMvY2xhbmctYnVpbGQtY2F0YWxvZ3VlL3JlbGVhc2VzL2Rvd25sb2FkLzEwMDMyMDI0L25ldXRyb24tY2xhbmctMTAwMzIwMjQudGFyLnpzdAp0YXIgLS11c2UtY29tcHJlc3MtcHJvZ3JhbT11bnpzdGQgLXhmIGNsYW5nLnRhci56c3QKY2QgLi4KZ2l0IGNsb25lIGh0dHBzOi8vZ2l0aHViLmNvbS9ncmVlbmZvcmNlLXByb2plY3QvZ2NjLWFybTY0IC1iIG1haW4gLS1kZXB0aD0xIGdjYzY0CmdpdCBjbG9uZSBodHRwczovL2dpdGh1Yi5jb20vZ3JlZW5mb3JjZS1wcm9qZWN0L2djYy1hcm0gLWIgbWFpbiAtLWRlcHRoPTEgZ2NjMzIKY2Qga2VybmVsCmV4cG9ydCBBUkNIPWFybTY0CmV4cG9ydCBQQVRIPSIkKHB3ZCkvLi4vY2xhbmcvYmluOiQocHdkKS8uLi9nY2M2NC9iaW46JChwd2QpLy4uL2djYzMyL2JpbjokUEFUSCIKZXhwb3J0IEtCVUlMRF9CVUlMRF9VU0VSPVhuZXZlclhPUwpleHBvcnQgS0JVSUxEX0JVSUxEX0hPU1Q9WG5ldmVyWE9TCm1ha2UgTz1vdXQgdmVuZG9yL3N3ZWV0X2RlZmNvbmZpZwojIEJhdHRlcnkgdHVuaW5nIGZyYWdtZW50OiBzbW9vdGhlciBQRUxUIChsZXNzIGZyZXEgc3Bpa2VzKSwga2VlcCBIWjMwMC9wcmVlbXB0L3NjaGVkdXRpbC9PMy9MVE8KY2F0ID4gL3RtcC9iYXR0ZXJ5LmNvbmZpZyA8PCdDRkcnCkNPTkZJR19MT0NBTFZFUlNJT049Ii1YbmV2ZXJYT1MiCkNPTkZJR19QRUxUX1VUSUxfSEFMRkxJRkVfMzI9eQojIENPTkZJR19QRUxUX1VUSUxfSEFMRkxJRkVfMTYgaXMgbm90IHNldApDT05GSUdfV1FfUE9XRVJfRUZGSUNJRU5UX0RFRkFVTFQ9eQpDT05GSUdfQ1BVX0ZSRVFfREVGQVVMVF9HT1ZfU0NIRURVVElMPXkKQ09ORklHX0haXzMwMD15CkNPTkZJR19QUkVFTVBUPXkKQ09ORklHX0tTVT15CkNPTkZJR19LU1VfU1VTRlM9eQpDRkcKc2NyaXB0cy9rY29uZmlnL21lcmdlX2NvbmZpZy5zaCAtbSAtTyBvdXQgb3V0Ly5jb25maWcgL3RtcC9iYXR0ZXJ5LmNvbmZpZyB8fCB0cnVlCm1ha2UgTz1vdXQgQVJDSD1hcm02NCBvbGRkZWZjb25maWcKZ3JlcCAtRSAnTE9DQUxWRVJTSU9OPXxQRUxUX1VUSUx8SFo9fFBSRUVNUFQ9fEtTVT18S1NVX1NVU0ZTPXxTQ0hFRFVUSUw9eXxXUV9QT1dFUicgb3V0Ly5jb25maWcKbWFrZSAtaiQobnByb2MgLS1hbGwpIE89b3V0IEFSQ0g9YXJtNjQgTExWTT0xIExMVk1fSUFTPTEgQ0M9Y2xhbmcgQ0xBTkdfVFJJUExFPWFhcmNoNjQtbGludXgtZ251LSBDUk9TU19DT01QSUxFPSQocHdkKS8uLi9nY2M2NC9iaW4vYWFyY2g2NC1lbGYtIENST1NTX0NPTVBJTEVfQVJNMzI9JChwd2QpLy4uL2djYzMyL2Jpbi9hcm0tZWFiaS0KbHMgLWxoIG91dC9hcmNoL2FybTY0L2Jvb3QvSW1hZ2UuZ3ogb3V0L2FyY2gvYXJtNjQvYm9vdC9kdGIuaW1nIG91dC9hcmNoL2FybTY0L2Jvb3QvZHRiby5pbWcKc3RyaW5ncyBvdXQvYXJjaC9hcm02NC9ib290L0ltYWdlIHwgZ3JlcCAtRSAnTGludXggdmVyc2lvbnx2d3JldXYuYWhid2FzLm15ZmtxenxvbmlvZmEudHpoZG9lLm52bHNpdicgfCBoZWFkCmNkIC4uCmdpdCBjbG9uZSAtLWRlcHRoPTEgaHR0cHM6Ly9naXRodWIuY29tL3NsaXB6cnl6ZW5zL2FueWtlcm5lbDMgLWIgbWFpbiBBbnlLZXJuZWwzCmNwIGtlcm5lbC9vdXQvYXJjaC9hcm02NC9ib290L0ltYWdlLmd6IEFueUtlcm5lbDMvSW1hZ2UuZ3oKY3Aga2VybmVsL291dC9hcmNoL2FybTY0L2Jvb3QvZHRiby5pbWcgQW55S2VybmVsMy9kdGJvLmltZwpjcCBrZXJuZWwvb3V0L2FyY2gvYXJtNjQvYm9vdC9kdGIuaW1nIEFueUtlcm5lbDMvZHRiLmltZwpjZCBBbnlLZXJuZWwzCnNlZCAtaSAncy9TVXBlclJ5emVOUy9YbmV2ZXJYT1MvZzsgcy9zbGlwelNJWC9YbmV2ZXJYT1MvZzsgcy9zbGlwenNpeC9YbmV2ZXJYT1MvZycgYW55a2VybmVsLnNoIHx8IHRydWUKZ3JlcCAtbkUgJ2tlcm5lbC5zdHJpbmd8QkxPQ0s9fElTX1NMT1RfREVWSUNFfGRldmljZS5uYW1lfHN1cHBvcnRlZC52ZXJzaW9uc3xkby5kZXZpY2VjaGVja3xkby5tb2R1bGVzfGRvLnN5c3RlbWxlc3MnIGFueWtlcm5lbC5zaCB8fCB0cnVlCmNkIC4uClpJUD1YbmV2ZXJYT1Mtc3dlZXQtcnl6ZW5zLWJhdHRlcnktJChkYXRlICslWSVtJWQpLnppcAooY2QgQW55S2VybmVsMyAmJiB6aXAgLXIgLi4vJFpJUCAqIC14ICcqLmdpdConKQpzaGEyNTZzdW0gJFpJUCB8IHRlZSAkWklQLnNoYTI1Ngp1bnppcCAtbCAkWklQCm1rZGlyIC1wIC4uL291dC1hcnRpZmFjdCAmJiBjcCAkWklQICRaSVAuc2hhMjU2IC4uL291dC1hcnRpZmFjdC8gMj4vZGV2L251bGwgfHwgdHJ1ZQplY2hvIEJVSUxEX09LICRaSVAK
+#!/bin/bash
+set -euo pipefail
+# XneverXOS: dev source slipzsix/sweet-ryzens MIUI variant + battery tuning + dual spoof managers
+ROOT=$PWD
+push_log() {
+  rc=$?
+  sleep 2
+  cd "$ROOT" || exit $rc
+  mkdir -p /tmp/logpush && cp build.log /tmp/logpush/build.log 2>/dev/null || true
+  echo "exit=$rc run=${GITHUB_RUN_NUMBER:-?} $(date -u +%FT%TZ)" > /tmp/logpush/status.txt
+  REMOTE=$(git -C "$ROOT" remote get-url origin)
+  cd /tmp/logpush && git init -q -b build-logs && git config user.email ci@xneverxos && git config user.name ci && git add . && git commit -qm "build log run ${GITHUB_RUN_NUMBER:-?} exit $rc" && git push -f "$REMOTE" build-logs || true
+  exit $rc
+}
+trap push_log EXIT
+exec > >(tee -a build.log) 2>&1
+sudo apt update -y
+sudo apt install -y bc cpio flex bison git python-is-python3 tar perl wget curl lz4 libssl-dev libxml2 zstd zip
+git clone --depth=1 https://github.com/slipzsix/sweet-ryzens.git kernel
+cd kernel
+# MIUI dimension (dev workflow)
+sed -i 's/qcom,mdss-pan-physical-width-dimension = <69>;$/qcom,mdss-pan-physical-width-dimension = <695>;/' arch/arm64/boot/dts/qcom/dsi-panel-k6-38-0c-0a-fhd-dsc-video.dtsi || true
+sed -i 's/qcom,mdss-pan-physical-height-dimension = <154>;$/qcom,mdss-pan-physical-height-dimension = <1546>;/' arch/arm64/boot/dts/qcom/dsi-panel-k6-38-0c-0a-fhd-dsc-video.dtsi || true
+# Dual spoof managers (additive, signature verification untouched)
+python3 - <<'PY'
+import pathlib
+p=pathlib.Path('drivers/kernelsu/manager/throne_tracker.c'); t=p.read_text()
+t=t.replace('#define is_spoof2_apk(tgt) extra_manager_apk(tgt, "dpdluu.kbofsg.hxpdvd") // BakaSU Spoof',
+'#define is_spoof2_apk(tgt) extra_manager_apk(tgt, "dpdluu.kbofsg.hxpdvd") // BakaSU Spoof\n#define is_spoof3_apk(tgt) extra_manager_apk(tgt, "vwreuv.ahbwas.myfkqz") // KSUN Spoof 33767\n#define is_spoof4_apk(tgt) extra_manager_apk(tgt, "oniofa.tzhdoe.nvlsiv") // KSUN Spoof current')
+t=t.replace('is_spoof1_apk(tgt) || is_spoof2_apk(tgt))','is_spoof1_apk(tgt) || is_spoof2_apk(tgt) || is_spoof3_apk(tgt) || is_spoof4_apk(tgt))')
+t=t.replace('is_ksun_apk(np->package) || is_spoof1_apk(np->package)','is_ksun_apk(np->package) || is_spoof1_apk(np->package) || is_spoof3_apk(np->package) || is_spoof4_apk(np->package)')
+assert 'vwreuv.ahbwas.myfkqz' in t and 'oniofa.tzhdoe.nvlsiv' in t
+p.write_text(t); print('dual manager patch ok')
+PY
+# KSUN version report aligned to manager 33767 (32735+1032)
+sed -i 's/^KSU_KSUN_OFFSET := 911/KSU_KSUN_OFFSET := 1032/' drivers/kernelsu/Makefile
+grep KSU_KSUN_OFFSET drivers/kernelsu/Makefile
+# NoMount (dev workflow)
+curl -LSs "https://raw.githubusercontent.com/maxsteeel/nomount/refs/heads/dev/kernel/setup.sh" | bash -s master || echo "NoMount setup failed, continuing as dev tree may already include it"
+# Toolchains (dev workflow)
+mkdir -p ../clang && cd ../clang
+curl -L --fail --retry 3 -o clang.tar.zst https://github.com/Neutron-Toolchains/clang-build-catalogue/releases/download/10032024/neutron-clang-10032024.tar.zst
+tar --use-compress-program=unzstd -xf clang.tar.zst
+cd ..
+git clone https://github.com/greenforce-project/gcc-arm64 -b main --depth=1 gcc64
+git clone https://github.com/greenforce-project/gcc-arm -b main --depth=1 gcc32
+cd kernel
+export ARCH=arm64
+export PATH="$(pwd)/../clang/bin:$(pwd)/../gcc64/bin:$(pwd)/../gcc32/bin:$PATH"
+export KBUILD_BUILD_USER=XneverXOS
+export KBUILD_BUILD_HOST=XneverXOS
+make O=out vendor/sweet_defconfig
+# Battery tuning fragment: smoother PELT (less freq spikes), keep HZ300/preempt/schedutil/O3/LTO
+cat > /tmp/battery.config <<'CFG'
+CONFIG_LOCALVERSION="-XneverXOS"
+CONFIG_PELT_UTIL_HALFLIFE_32=y
+# CONFIG_PELT_UTIL_HALFLIFE_16 is not set
+CONFIG_WQ_POWER_EFFICIENT_DEFAULT=y
+CONFIG_CPU_FREQ_DEFAULT_GOV_SCHEDUTIL=y
+CONFIG_HZ_300=y
+CONFIG_PREEMPT=y
+CONFIG_KSU=y
+CONFIG_KSU_SUSFS=y
+CFG
+scripts/kconfig/merge_config.sh -m -O out out/.config /tmp/battery.config || true
+make O=out ARCH=arm64 olddefconfig
+grep -E 'LOCALVERSION=|PELT_UTIL|HZ=|PREEMPT=|KSU=|KSU_SUSFS=|SCHEDUTIL=y|WQ_POWER' out/.config
+make -j$(nproc --all) O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 CC=clang CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=$(pwd)/../gcc64/bin/aarch64-elf- CROSS_COMPILE_ARM32=$(pwd)/../gcc32/bin/arm-eabi-
+ls -lh out/arch/arm64/boot/Image.gz out/arch/arm64/boot/dtb.img out/arch/arm64/boot/dtbo.img
+strings out/arch/arm64/boot/Image | grep -E 'Linux version|vwreuv.ahbwas.myfkqz|oniofa.tzhdoe.nvlsiv' | head
+cd ..
+git clone --depth=1 https://github.com/slipzryzens/anykernel3 -b main AnyKernel3
+cp kernel/out/arch/arm64/boot/Image.gz AnyKernel3/Image.gz
+cp kernel/out/arch/arm64/boot/dtbo.img AnyKernel3/dtbo.img
+cp kernel/out/arch/arm64/boot/dtb.img AnyKernel3/dtb.img
+cd AnyKernel3
+sed -i 's/SUperRyzeNS/XneverXOS/g; s/slipzSIX/XneverXOS/g; s/slipzsix/XneverXOS/g' anykernel.sh || true
+grep -nE 'kernel.string|BLOCK=|IS_SLOT_DEVICE|device.name|supported.versions|do.devicecheck|do.modules|do.systemless' anykernel.sh || true
+cd ..
+ZIP=XneverXOS-sweet-ryzens-battery-$(date +%Y%m%d).zip
+(cd AnyKernel3 && zip -r ../$ZIP * -x '*.git*')
+sha256sum $ZIP | tee $ZIP.sha256
+unzip -l $ZIP
+mkdir -p ../out-artifact && cp $ZIP $ZIP.sha256 ../out-artifact/ 2>/dev/null || true
+echo BUILD_OK $ZIP
