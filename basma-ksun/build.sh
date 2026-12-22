@@ -84,7 +84,7 @@ printf '================================
 ' > banner; sed -i 's/^kernel.string=.*/kernel.string=XneverXOS/' anykernel.sh
 grep -nE 'kernel.string|BLOCK=|IS_SLOT_DEVICE|device.name|supported.versions|do.devicecheck|do.modules|do.systemless' anykernel.sh || true
 cd ..
-ZIP=XneverXOS-sweet-ryzens-battery-$(date +%Y%m%d).zip
+ZIP=XneverXOS-sweet-battery-$(date +%Y%m%d).zip
 (cd AnyKernel3 && zip -r ../$ZIP * -x '*.git*')
 sha256sum $ZIP | tee $ZIP.sha256
 unzip -l $ZIP
