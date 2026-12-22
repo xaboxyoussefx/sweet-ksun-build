@@ -28,7 +28,7 @@ jobs:
         if: success()
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: xneverxos-ryzens-${{ github.run_number }}
+          tag_name: xneverxos-sweet-battery-${{ github.run_number }}
           files: |
             *.zip
             *.sha256
