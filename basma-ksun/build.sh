@@ -46,6 +46,7 @@ assert dup in t
 t=t.replace(dup,'#ifdef CONFIG_MODULES',1)
 p.write_text(t); print('bpf duplicate patch ok')
 PYEOF
+sed -i 's/^SUBLEVEL = .*/SUBLEVEL = 190/' Makefile
 # NoMount (dev workflow)
 curl -LSs "https://raw.githubusercontent.com/maxsteeel/nomount/refs/heads/dev/kernel/setup.sh" | bash -s master || echo "NoMount setup failed, continuing as dev tree may already include it"
 # Toolchains (dev workflow)
@@ -63,7 +64,7 @@ export KBUILD_BUILD_HOST=XneverXOS
 make O=out vendor/sweet_defconfig
 # Battery tuning fragment: PELT16 for responsiveness/smoothness, keep HZ300/preempt/schedutil/O3/LTO + WQ power efficient
 cat > /tmp/battery.config <<'CFG'
-CONFIG_LOCALVERSION="-XneverXOS-gaming"
+CONFIG_LOCALVERSION="-perf"
 # CONFIG_PELT_UTIL_HALFLIFE_16 is not set
 CONFIG_PELT_UTIL_HALFLIFE_8=y
 # CONFIG_WQ_POWER_EFFICIENT_DEFAULT is not set
