@@ -64,6 +64,11 @@ CONFIG_HZ_300=y
 CONFIG_PREEMPT=y
 CONFIG_KSU=y
 CONFIG_KSU_SUSFS=y
+CONFIG_MODULES=y
+CONFIG_MODULE_UNLOAD=y
+CONFIG_MODULE_FORCE_LOAD=y
+# CONFIG_MODULE_SIG is not set
+# CONFIG_MODULE_SIG_FORCE is not set
 CFG
 scripts/kconfig/merge_config.sh -m -O out out/.config /tmp/battery.config || true
 make O=out ARCH=arm64 olddefconfig
