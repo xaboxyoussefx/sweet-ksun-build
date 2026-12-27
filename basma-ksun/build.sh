@@ -16,7 +16,7 @@ trap push_log EXIT
 exec > >(tee -a build.log) 2>&1
 sudo apt update -y
 sudo apt install -y bc cpio flex bison git python-is-python3 tar perl wget curl lz4 libssl-dev libxml2 zstd zip
-git clone --depth=1 https://github.com/slipzsix/sweet-ryzens.git kernel
+git clone --depth=1 -b wip https://github.com/slipzsix/sweet-ryzens.git kernel
 cd kernel
 # MIUI dimension (dev workflow)
 sed -i 's/qcom,mdss-pan-physical-width-dimension = <69>;$/qcom,mdss-pan-physical-width-dimension = <695>;/' arch/arm64/boot/dts/qcom/dsi-panel-k6-38-0c-0a-fhd-dsc-video.dtsi || true
@@ -27,9 +27,9 @@ import pathlib
 p=pathlib.Path('drivers/kernelsu/manager/throne_tracker.c'); t=p.read_text()
 t=t.replace('#define is_spoof2_apk(tgt) extra_manager_apk(tgt, "dpdluu.kbofsg.hxpdvd") // BakaSU Spoof',
 '#define is_spoof2_apk(tgt) extra_manager_apk(tgt, "dpdluu.kbofsg.hxpdvd") // BakaSU Spoof\n#define is_spoof3_apk(tgt) extra_manager_apk(tgt, "vwreuv.ahbwas.myfkqz") // KSUN Spoof 33767\n#define is_spoof4_apk(tgt) extra_manager_apk(tgt, "oniofa.tzhdoe.nvlsiv") // KSUN Spoof current')
-t=t.replace('is_spoof1_apk(tgt) || is_spoof2_apk(tgt))','is_spoof1_apk(tgt) || is_spoof2_apk(tgt) || is_spoof3_apk(tgt) || is_spoof4_apk(tgt))')
-t=t.replace('is_ksun_apk(np->package) || is_spoof1_apk(np->package)','is_ksun_apk(np->package) || is_spoof1_apk(np->package) || is_spoof3_apk(np->package) || is_spoof4_apk(np->package)')
-assert 'vwreuv.ahbwas.myfkqz' in t and 'oniofa.tzhdoe.nvlsiv' in t
+t=t.replace('is_spoof1_apk(tgt) || is_spoof2_apk(tgt))','is_spoof1_apk(tgt) || is_spoof2_apk(tgt) || is_spoof3_apk(tgt) || is_spoof4_apk(tgt) || is_spoof5_apk(tgt))')
+t=t.replace('is_ksun_apk(np->package) || is_spoof1_apk(np->package)','is_ksun_apk(np->package) || is_spoof1_apk(np->package) || is_spoof3_apk(np->package) || is_spoof4_apk(np->package) || is_spoof5_apk(np->package)')
+assert 'vwreuv.ahbwas.myfkqz' in t and 'oniofa.tzhdoe.nvlsiv' in t and 'jmmjon.dkndta.faccgk' in t
 p.write_text(t); print('dual manager patch ok')
 PY
 # KSUN version report aligned to manager 33768 (32735+1033)
