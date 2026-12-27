@@ -21,17 +21,19 @@ cd kernel
 # MIUI dimension (dev workflow)
 sed -i 's/qcom,mdss-pan-physical-width-dimension = <69>;$/qcom,mdss-pan-physical-width-dimension = <695>;/' arch/arm64/boot/dts/qcom/dsi-panel-k6-38-0c-0a-fhd-dsc-video.dtsi || true
 sed -i 's/qcom,mdss-pan-physical-height-dimension = <154>;$/qcom,mdss-pan-physical-height-dimension = <1546>;/' arch/arm64/boot/dts/qcom/dsi-panel-k6-38-0c-0a-fhd-dsc-video.dtsi || true
-# Dual spoof managers (additive, signature verification untouched)
-python3 - <<'PY'
+# Spoof managers (additive, signature verification untouched)
+python3 - <<'PYEOF'
 import pathlib
 p=pathlib.Path('drivers/kernelsu/manager/throne_tracker.c'); t=p.read_text()
-t=t.replace('#define is_spoof2_apk(tgt) extra_manager_apk(tgt, "dpdluu.kbofsg.hxpdvd") // BakaSU Spoof',
-'#define is_spoof2_apk(tgt) extra_manager_apk(tgt, "dpdluu.kbofsg.hxpdvd") // BakaSU Spoof\n#define is_spoof3_apk(tgt) extra_manager_apk(tgt, "vwreuv.ahbwas.myfkqz") // KSUN Spoof 33767\n#define is_spoof4_apk(tgt) extra_manager_apk(tgt, "oniofa.tzhdoe.nvlsiv") // KSUN Spoof current')
-t=t.replace('is_spoof1_apk(tgt) || is_spoof2_apk(tgt))','is_spoof1_apk(tgt) || is_spoof2_apk(tgt) || is_spoof3_apk(tgt) || is_spoof4_apk(tgt) || is_spoof5_apk(tgt))')
+anchor='#define is_spoof1_apk(tgt) extra_manager_apk(tgt, "hlqajx.dvzbmd.xzhsjw") // KSUN Spoof'
+assert anchor in t, 'spoof anchor not found'
+t=t.replace(anchor, anchor+'\n#define is_spoof3_apk(tgt) extra_manager_apk(tgt, "vwreuv.ahbwas.myfkqz")\n#define is_spoof4_apk(tgt) extra_manager_apk(tgt, "oniofa.tzhdoe.nvlsiv")\n#define is_spoof5_apk(tgt) extra_manager_apk(tgt, "jmmjon.dkndta.faccgk")')
+t=t.replace('is_spoof1_apk(tgt))','is_spoof1_apk(tgt) || is_spoof3_apk(tgt) || is_spoof4_apk(tgt) || is_spoof5_apk(tgt))')
 t=t.replace('is_ksun_apk(np->package) || is_spoof1_apk(np->package)','is_ksun_apk(np->package) || is_spoof1_apk(np->package) || is_spoof3_apk(np->package) || is_spoof4_apk(np->package) || is_spoof5_apk(np->package)')
-assert 'vwreuv.ahbwas.myfkqz' in t and 'oniofa.tzhdoe.nvlsiv' in t and 'jmmjon.dkndta.faccgk' in t
-p.write_text(t); print('dual manager patch ok')
-PY
+for pkg in ('vwreuv.ahbwas.myfkqz','oniofa.tzhdoe.nvlsiv','jmmjon.dkndta.faccgk'):
+    assert pkg in t, pkg
+p.write_text(t); print('spoof managers patch ok')
+PYEOF
 # KSUN version report aligned to manager 33768 (32735+1033)
 sed -i 's/^KSU_KSUN_OFFSET := 911/KSU_KSUN_OFFSET := 1033/' drivers/kernelsu/Makefile
 grep KSU_KSUN_OFFSET drivers/kernelsu/Makefile
