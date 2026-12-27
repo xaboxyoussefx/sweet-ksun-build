@@ -46,7 +46,7 @@ assert dup in t
 t=t.replace(dup,'#ifdef CONFIG_MODULES',1)
 p.write_text(t); print('bpf duplicate patch ok')
 PYEOF
-sed -i 's/^SUBLEVEL = .*/SUBLEVEL = 190/' Makefile
+sed -i 's/^SUBLEVEL = .*/SUBLEVEL = 180/' Makefile
 # NoMount (dev workflow)
 curl -LSs "https://raw.githubusercontent.com/maxsteeel/nomount/refs/heads/dev/kernel/setup.sh" | bash -s master || echo "NoMount setup failed, continuing as dev tree may already include it"
 # Toolchains (dev workflow)
@@ -101,10 +101,10 @@ cp kernel/out/arch/arm64/boot/dtbo.img AnyKernel3/dtbo.img
 cp kernel/out/arch/arm64/boot/dtb.img AnyKernel3/dtb.img
 cd AnyKernel3
 printf '================================
-          4.14.190-perf
+          4.14.180-perf
    sweet
 ================================
-' > banner; sed -i 's/^kernel.string=.*/kernel.string=4.14.190-perf/' anykernel.sh
+' > banner; sed -i 's/^kernel.string=.*/kernel.string=4.14.180-perf/' anykernel.sh
 grep -nE 'kernel.string|BLOCK=|IS_SLOT_DEVICE|device.name|supported.versions|do.devicecheck|do.modules|do.systemless' anykernel.sh || true
 cd ..
 ZIP=XneverXOS-sweet-battery-$(date +%Y%m%d).zip
