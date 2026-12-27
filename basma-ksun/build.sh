@@ -34,12 +34,10 @@ for pkg in ('vwreuv.ahbwas.myfkqz','oniofa.tzhdoe.nvlsiv','jmmjon.dkndta.faccgk'
     assert pkg in t, pkg
 p.write_text(t); print('spoof managers patch ok')
 PYEOF
-# KSUN version report aligned to manager 33768 (32735+1033)
-sed -i 's/^KSU_KSUN_OFFSET := 911/KSU_KSUN_OFFSET := 1033/' drivers/kernelsu/Makefile
-grep KSU_KSUN_OFFSET drivers/kernelsu/Makefile
-sed -i 's/KERNEL_SU_UAPI_VERSION = 6/KERNEL_SU_UAPI_VERSION = 7/; s/#define KERNEL_SU_UAPI_VERSION 6/#define KERNEL_SU_UAPI_VERSION 7/' drivers/kernelsu/uapi/supercall.h
-sed -i 's/KERNEL_SU_UAPI_VERSION = 6/KERNEL_SU_UAPI_VERSION = 7/; s/#define KERNEL_SU_UAPI_VERSION 6/#define KERNEL_SU_UAPI_VERSION 7/' drivers/kernelsu/include/uapi/supercall.h
-grep KERNEL_SU_UAPI_VERSION drivers/kernelsu/uapi/supercall.h drivers/kernelsu/include/uapi/supercall.h
+# KSUN version: latest tree already reports 33768 (32777+991); verify, bump UAPI if present
+grep -E 'KSU_VERSION :=|KSU_KSUN_OFFSET' drivers/kernelsu/Makefile
+for f in drivers/kernelsu/uapi/supercall.h drivers/kernelsu/include/uapi/supercall.h; do if [ -f "$f" ]; then sed -i 's/KERNEL_SU_UAPI_VERSION = 6/KERNEL_SU_UAPI_VERSION = 7/; s/#define KERNEL_SU_UAPI_VERSION 6/#define KERNEL_SU_UAPI_VERSION 7/' "$f"; grep KERNEL_SU_UAPI_VERSION "$f"; fi; done
+grep -rn 'KERNEL_SU_UAPI_VERSION' drivers/kernelsu --include='*.h' | head -5 || true
 # NoMount (dev workflow)
 curl -LSs "https://raw.githubusercontent.com/maxsteeel/nomount/refs/heads/dev/kernel/setup.sh" | bash -s master || echo "NoMount setup failed, continuing as dev tree may already include it"
 # Toolchains (dev workflow)
