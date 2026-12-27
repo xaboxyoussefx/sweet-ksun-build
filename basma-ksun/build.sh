@@ -38,6 +38,14 @@ PYEOF
 grep -E 'KSU_VERSION :=|KSU_KSUN_OFFSET' drivers/kernelsu/Makefile
 for f in drivers/kernelsu/uapi/supercall.h drivers/kernelsu/include/uapi/supercall.h; do if [ -f "$f" ]; then sed -i 's/KERNEL_SU_UAPI_VERSION = 6/KERNEL_SU_UAPI_VERSION = 7/; s/#define KERNEL_SU_UAPI_VERSION 6/#define KERNEL_SU_UAPI_VERSION 7/' "$f"; grep KERNEL_SU_UAPI_VERSION "$f"; fi; done
 grep -rn 'KERNEL_SU_UAPI_VERSION' drivers/kernelsu --include='*.h' | head -5 || true
+python3 - <<'PYEOF'
+import pathlib
+p=pathlib.Path('kernel/bpf/core.c'); t=p.read_text()
+dup='''void *__weak bpf_jit_alloc_exec(unsigned long size)\n{\n\treturn vmalloc_exec(size);\n}\n\nvoid __weak bpf_jit_free_exec(void *addr)\n{\n\tvfree(addr);\n}\n\n#ifdef CONFIG_MODULES'''
+assert dup in t
+t=t.replace(dup,'#ifdef CONFIG_MODULES',1)
+p.write_text(t); print('bpf duplicate patch ok')
+PYEOF
 # NoMount (dev workflow)
 curl -LSs "https://raw.githubusercontent.com/maxsteeel/nomount/refs/heads/dev/kernel/setup.sh" | bash -s master || echo "NoMount setup failed, continuing as dev tree may already include it"
 # Toolchains (dev workflow)
@@ -69,7 +77,6 @@ CONFIG_MODULE_UNLOAD=y
 CONFIG_MODULE_FORCE_LOAD=y
 # CONFIG_MODULE_SIG is not set
 # CONFIG_MODULE_SIG_FORCE is not set
-# CONFIG_BPF_JIT is not set
 CFG
 scripts/kconfig/merge_config.sh -m -O out out/.config /tmp/battery.config || true
 make O=out ARCH=arm64 olddefconfig
