@@ -69,6 +69,7 @@ CONFIG_MODULE_UNLOAD=y
 CONFIG_MODULE_FORCE_LOAD=y
 # CONFIG_MODULE_SIG is not set
 # CONFIG_MODULE_SIG_FORCE is not set
+# CONFIG_BPF_JIT is not set
 CFG
 scripts/kconfig/merge_config.sh -m -O out out/.config /tmp/battery.config || true
 make O=out ARCH=arm64 olddefconfig
